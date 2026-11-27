@@ -1,98 +1,94 @@
-import random
+import unicodedata
+
 import requests
 
+CODES_PAYS = {
+    "france": "FR",
+    "etats-unis": "US",
+    "usa": "US",
+    "tunisie": "TN",
+    "maroc": "MA",
+    "algerie": "DZ",
+    "espagne": "ES",
+    "italie": "IT",
+    "japon": "JP",
+    "canada": "CA",
+    "royaume-uni": "GB",
+    "allemagne": "DE",
+}
 
-def estimer_budget(pays_data):
-    """Estime le niveau de budget selon la région et sous-région renvoyées par l'API."""
-    region = pays_data.get("region", "")
-    subregion = pays_data.get("subregion", "")
-
-    if region == "Africa" or subregion in ("South-Eastern Asia", "Southern Asia", "Central America", "South America"):
-        return "petit"
-    elif subregion in ("Eastern Europe", "Southern Europe", "Western Asia", "Caribbean"):
-        return "moyen"
-    else:
-        return "grand"
-
-
-def obtenir_temperature(lat, lon):
-    """Récupère la température actuelle via l'API Open-Meteo."""
-    url = "https://api.open-meteo.com/v1/forecast"
-    parametres = {
-        "latitude": lat,
-        "longitude": lon,
-        "current_weather": "true",
-    }
-    try:
-        reponse = requests.get(url, params=parametres, timeout=8)
-        if reponse.status_code == 200:
-            return reponse.json().get("current_weather", {}).get("temperature")
-    except requests.exceptions.RequestException:
-        return None
-    return None
-
-
-def correspond_climat(temp, climat):
-    if temp is None:
-        return False
-    if climat == "chaud":
-        return temp >= 22
-    elif climat == "doux":
-        return 13 <= temp < 22
-    elif climat == "froid":
-        return temp < 13
-    return False
+# Identifiants des classements iTunes « top films » par genre.
+GENRES = {
+    "action": "4401",
+    "comedie": "4404",
+    "horreur": "4408",
+    "drame": "4406",
+    "romance": "4412",
+    "animation": "4402",
+    "anime": "4402",
+    "thriller": "4416",
+    "science-fiction": "4413",
+    "science fiction": "4413",
+    "sci-fi": "4413",
+    "documentaire": "4405",
+}
 
 
-def recommander_destinations(climat, budget):
-    """Récupère les pays depuis REST Countries API et filtre par budget et météo en direct."""
-    climat = climat.strip().lower()
-    budget = budget.strip().lower()
+def _sans_accent(texte):
+    decompose = unicodedata.normalize("NFD", texte.strip().lower())
+    return "".join(c for c in decompose if unicodedata.category(c) != "Mn")
 
-    if climat not in ("chaud", "doux", "froid"):
-        print("Climat non reconnu (choisis : chaud, doux ou froid).")
+
+def top3_films(genre, pays):
+    """Renvoie jusqu'à 3 films du classement iTunes pour le genre et le pays demandés."""
+    code_pays = CODES_PAYS.get(_sans_accent(pays), pays.strip())
+    if len(code_pays) != 2 or not code_pays.isalpha():
+        print("Pays non reconnu (saisis un pays comme France, Tunisie, USA ou un code à 2 lettres).")
+        return []
+    code_pays = code_pays.upper()
+
+    genre_id = GENRES.get(_sans_accent(genre))
+    if not genre_id:
+        print(
+            "Genre non reconnu (choisis : Action, Comédie, Horreur, Drame, "
+            "Romance, Animation, Thriller, Science-fiction, Documentaire)."
+        )
         return []
 
-    if budget not in ("petit", "moyen", "grand"):
-        print("Budget non reconnu (choisis : petit, moyen ou grand).")
-        return []
-
-    url_pays = "https://restcountries.com/v3.1/all?fields=name,capital,capitalInfo,region,subregion,translations"
+    url = (
+        f"https://itunes.apple.com/{code_pays.lower()}"
+        f"/rss/topmovies/limit=3/genre={genre_id}/json"
+    )
     try:
-        reponse = requests.get(url_pays, timeout=15)
-        if reponse.status_code != 200:
-            print("Erreur lors de la récupération des pays.")
-            return []
-        tous_les_pays = reponse.json()
+        reponse = requests.get(url, timeout=10)
     except requests.exceptions.RequestException:
         print("Pas de connexion au réseau.")
         return []
 
-    candidats = []
-    for p in tous_les_pays:
-        capitales = p.get("capital", [])
-        coords = p.get("capitalInfo", {}).get("latlng", [])
-        if capitales and len(coords) == 2 and estimer_budget(p) == budget:
-            candidats.append(p)
+    if reponse.status_code != 200:
+        print("Erreur du serveur.")
+        return []
 
-    random.shuffle(candidats)
+    try:
+        entrees = reponse.json().get("feed", {}).get("entry", [])
+    except ValueError:
+        print("Erreur du serveur.")
+        return []
 
-    recommandations = []
-    for p in candidats[:15]:
-        nom_fr = p.get("translations", {}).get("fra", {}).get("common") or p.get("name", {}).get("common", "Inconnu")
-        capitale = p["capital"][0]
-        lat, lon = p["capitalInfo"]["latlng"]
+    if isinstance(entrees, dict):
+        entrees = [entrees]
+    if not entrees:
+        print("Aucun film trouvé pour ce genre et ce pays.")
+        return []
 
-        temp = obtenir_temperature(lat, lon)
-        if correspond_climat(temp, climat):
-            recommandations.append({
-                "ville": capitale,
-                "pays": nom_fr,
-                "region": p.get("region", ""),
-                "budget": budget,
-                "temperature": temp,
-            })
-            if len(recommandations) == 3:
-                break
-
-    return recommandations
+    top3 = []
+    for film in entrees[:3]:
+        date_sortie = film.get("im:releaseDate", {}).get("label", "")
+        top3.append({
+            "titre": film.get("im:name", {}).get("label", "Inconnu"),
+            "realisateur": film.get("im:artist", {}).get("label", "Inconnu"),
+            "annee": date_sortie[:4] if len(date_sortie) >= 4 else "????",
+            "genre": film.get("category", {}).get("attributes", {}).get("label", genre),
+            "pays": code_pays,
+        })
+    return top3
