@@ -1,0 +1,110 @@
+[
+  {
+    "genre": "action",
+    "pays": "usa",
+    "top3": [
+      {
+        "titre": "The Odyssey (2026)",
+        "realisateur": "Christopher Nolan",
+        "annee": "2026",
+        "genre": "Action & Adventure",
+        "pays": "US"
+      },
+      {
+        "titre": "Spider-Man: Brand New Day",
+        "realisateur": "Destin Daniel Cretton",
+        "annee": "2026",
+        "genre": "Action & Adventure",
+        "pays": "US"
+      },
+      {
+        "titre": "Heart of the Beast",
+        "realisateur": "David Ayer",
+        "annee": "2026",
+        "genre": "Action & Adventure",
+        "pays": "US"
+      }
+    ]
+  },
+  {
+    "genre": "drame",
+    "pays": "usa",
+    "top3": [
+      {
+        "titre": "The Social Reckoning",
+        "realisateur": "Aaron Sorkin",
+        "annee": "2026",
+        "genre": "Drama",
+        "pays": "US"
+      },
+      {
+        "titre": "The Mongoose",
+        "realisateur": "Mark Vanselow",
+        "annee": "2026",
+        "genre": "Drama",
+        "pays": "US"
+      },
+      {
+        "titre": "Michael",
+        "realisateur": "Antoine Fuqua",
+        "annee": "2026",
+        "genre": "Drama",
+        "pays": "US"
+      }
+    ]
+  },
+  {
+    "genre": "horreur",
+    "pays": "usa",
+    "top3": [
+      {
+        "titre": "Resident Evil (2026)",
+        "realisateur": "Zach Cregger",
+        "annee": "2026",
+        "genre": "Horror",
+        "pays": "US"
+      },
+      {
+        "titre": "Other Mommy",
+        "realisateur": "Rob Savage",
+        "annee": "2026",
+        "genre": "Horror",
+        "pays": "US"
+      },
+      {
+        "titre": "Breeder",
+        "realisateur": "Alex Goyette",
+        "annee": "2026",
+        "genre": "Horror",
+        "pays": "US"
+      }
+    ]
+  },
+  {
+    "genre": "drame",
+    "pays": "france",
+    "top3": [
+      {
+        "titre": "La bataille de Gaulle - partie 2 : j'écris ton nom",
+        "realisateur": "Antonin Baudry",
+        "annee": "2026",
+        "genre": "Drame",
+        "pays": "FR"
+      },
+      {
+        "titre": "Les rayons et les ombres",
+        "realisateur": "Xavier Giannoli",
+        "annee": "2026",
+        "genre": "Drame",
+        "pays": "FR"
+      },
+      {
+        "titre": "La Bataille de Gaulle - partie 1 : L'Âge de fer",
+        "realisateur": "Antonin Baudry",
+        "annee": "2026",
+        "genre": "Drame",
+        "pays": "FR"
+      }
+    ]
+  }
+]
